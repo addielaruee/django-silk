@@ -74,7 +74,7 @@ class TestContext(TestCase):
         self.assertQuerySetEqual(context['options_paths'], RequestsView()._get_paths())
         self.assertIn('results', context)
 
-    def test_request_summary_truncates_long_paths(self):
+    def test_request_summary_keeps_full_paths(self):
         path = '/' + 'a' * 50 + '/"quotes"&more'
         RequestMinFactory(path=path)
         RequestMinFactory(path='/short/')
@@ -82,7 +82,7 @@ class TestContext(TestCase):
         for style in ('card', 'row'):
             with self.subTest(style=style):
                 response = self.client.get(silky_reverse('requests'), {'view_style': style})
-                self.assertContains(response, f'title="{escape(path)}">{path[:39]}…</div>')
+                self.assertContains(response, f'title="{escape(path)}">{escape(path)}</div>')
                 self.assertContains(response, '>/short/</div>')
 
     def test_post(self):
